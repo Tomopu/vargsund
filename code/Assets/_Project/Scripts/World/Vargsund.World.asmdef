@@ -1,0 +1,1 @@
+{ "name": "Vargsund.World", "rootNamespace": "Vargsund.World", "references": ["Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"], "autoReferenced": true }

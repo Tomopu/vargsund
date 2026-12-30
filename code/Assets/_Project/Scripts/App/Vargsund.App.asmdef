@@ -1,0 +1,1 @@
+{ "name": "Vargsund.App", "rootNamespace": "Vargsund.App", "references": ["Vargsund.Core", "Vargsund.Game", "Vargsund.World", "Vargsund.Characters", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"], "autoReferenced": true }

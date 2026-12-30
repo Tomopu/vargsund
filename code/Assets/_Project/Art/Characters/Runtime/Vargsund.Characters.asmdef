@@ -1,0 +1,1 @@
+{ "name": "Vargsund.Characters", "rootNamespace": "Vargsund.Characters", "references": ["Vargsund.Core"], "autoReferenced": true }

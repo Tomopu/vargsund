@@ -1,0 +1,15 @@
+"""体の比率を測る。髪の厚みは入れず、頭は頭皮の面で測る。"""
+import sys, os; sys.path.insert(0, os.path.dirname(__file__))
+from rb import *
+def measure(arm, me):
+    M = me.matrix_world; A = arm.matrix_world; c = np.array([(M @ v.co)[:] for v in me.data.vertices]); J = {b.name.replace('Bip01 ', ''): np.array((A @ b.head_local)[:]) for b in arm.data.bones}; gi = {g.index: g.name.replace('Bip01 ', '') for g in me.vertex_groups}; at = me.data.attributes.get('card'); names = [s.material.name for s in me.material_slots]
+    hair = {v for p in me.data.polygons if ('opacity' in names[p.material_index] or 'helmet' in names[p.material_index] or (at and at.data[p.index].value)) for v in p.vertices}
+    def W(f): return np.array([sum(g.weight for g in v.groups if f(gi[g.group])) for v in me.data.vertices])
+    ok = np.array([i not in hair for i in range(len(c))]); hd = ok & (W(lambda n: n == 'Head' or 'Jaw' in n or 'Eye' in n or any(k in n for k in ('Lip', 'lip', 'Cheek', 'Mass', 'Nose', 'Mouth', 'brow'))) > .5); top = c[hd, 2].max(); eye = J['LEye']; ch = hd & (np.abs(c[:, 0]) < .012) & (c[:, 1] < eye[1] + .02) & (c[:, 2] < eye[2] - .06); y0 = c[ch & (c[:, 2] < eye[2] - .085), 1].min(); q = c[ch & (c[:, 1] < y0 + .018)]; chin = q[:, 2].min()
+    body = np.array([True] * len(c)); H = top - c[:, 2].min(); leg = W(lambda n: 'Thigh' in n) > .2; e = np.array([x.vertices[:] for x in me.data.edges]); a, b = c[e[:, 0]], c[e[:, 1]]; k = (a[:, 0] * b[:, 0] <= 0) & (np.abs(a[:, 0] - b[:, 0]) > 1e-7); t = a[k, 0] / (a[k, 0] - b[k, 0]); z = a[k, 2] + t * (b[k, 2] - a[k, 2]); lg = (W(lambda n: 'Thigh' in n or 'Pelvis' in n or n == 'Spine') > .5); u = lg[e[k, 0]] & lg[e[k, 1]] & (z > J['L Calf'][2]); crotch = z[u].min() if u.any() else 0      # 左右の脚がつながる最も低い点
+    tip = c[W(lambda n: n.startswith('L Finger2')) > .3]; hand = max(np.linalg.norm(tip - J['L Hand'], axis=1)); arml = np.linalg.norm(J['L Forearm'] - J['L UpperArm']) + np.linalg.norm(J['L Hand'] - J['L Forearm']) + hand; ft = c[W(lambda n: n.startswith('L Foot') or n.startswith('L Toe')) > .5]
+    nk = c[ok & (W(lambda n: n == 'Neck') > .5) & (np.abs(c[:, 2] - (J['Neck'][2] * .35 + J['Head'][2] * .65)) < .015)]; delt = c[(np.abs(c[:, 2] - (J['L UpperArm'][2] - .03)) < .03) & (W(lambda n: 'UpperArm' in n or 'Clavicle' in n) > .3)]
+    r = dict(身長=H, 頭=top - chin, 頭身=H / (top - chin), 股関節比=J['L Thigh'][2] / H, 股下比=crotch / H, 膝比=J['L Calf'][2] / H, 下ろした手首比=(J['L UpperArm'][2] - np.linalg.norm(J['L Forearm'] - J['L UpperArm']) - np.linalg.norm(J['L Hand'] - J['L Forearm'])) / H, 腕比=arml / H, 肩関節幅比=2 * J['L UpperArm'][0] / H, 手比=hand / H, 足比=np.ptp(ft[:, 1]) / H, 首幅=np.ptp(nk[:, 0]) if len(nk) else 0, 首の長さ=J['Head'][2] - J['Neck'][2], 頭幅=np.ptp(c[hd & (np.abs(c[:, 2] - eye[2] - .03) < .02), 0]))
+    return {k: round(float(v), 3) for k, v in r.items()}
+if __name__ == '__main__':
+    for n in 'Male_Adult_05 Male_Adult_08 Female_Adult_01 Construction_Male_01 Medical_Male_01 Wood_Male_01 Male_Adult_01 Female_Adult_03'.split(): reset(); print('@@', n, measure(*import_avatar(n)))

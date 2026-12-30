@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+# 配布できない音声と、別に管理しているアセットを誤って入れない
+*.wav
+*.mp3
+*.ogg
+*.fbx
+*.blend
+*.glb
+*.unity
+*.ttf
+*.otf
+.env

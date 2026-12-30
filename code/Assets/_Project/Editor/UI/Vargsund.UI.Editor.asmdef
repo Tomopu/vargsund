@@ -1,0 +1,1 @@
+{ "name": "Vargsund.UI.Editor", "rootNamespace": "Vargsund.UI.EditorTools", "references": ["Vargsund.UI", "Vargsund.World", "Vargsund.World.Editor"], "includePlatforms": ["Editor"], "autoReferenced": false }

@@ -1,0 +1,9 @@
+{
+  "name": "Vargsund.Game",
+  "rootNamespace": "Vargsund.Game",
+  "references": [
+    "Vargsund.Core",
+    "Unity.InputSystem"
+  ],
+  "autoReferenced": true
+}

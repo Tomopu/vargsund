@@ -1,0 +1,1 @@
+{ "name": "Vargsund.World.Editor", "rootNamespace": "Vargsund.World.EditorTools", "references": ["Vargsund.World", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime", "Unity.AI.Navigation"], "includePlatforms": ["Editor"], "autoReferenced": false }

@@ -1,0 +1,43 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using WA = Vargsund.World.EditorTools.WorldAssets;
+using L = Vargsund.World.EditorTools.WorldLayout;
+
+namespace Vargsund.World.EditorTools
+{
+    /// <summary>1棟を本番と同じ地面・草・木・道の中に置いて撮る検査台。環境変数 VS_BUILDING で棟を選ぶ。</summary>
+    public static class WorldStage
+    {
+        const int N = 257, C = 1024, M = 128; const float Half = 64;
+        static float Road(float x, float z) => Mathf.Abs(z + 12.5f + Mathf.Sin(x * .06f) * 1.6f); static float Path(float x, float z) => z > -12.5f && z < -3.4f ? Mathf.Abs(x + .6f + Mathf.Sin(z * .5f) * .35f) : 9;
+        static float House(float x, float z) => new Vector2(Mathf.Max(0, Mathf.Abs(x) - 3.8f), Mathf.Max(0, Mathf.Abs(z) - 3.1f)).magnitude;
+        static float H(float x, float z) { float h = L.Fbm(x, z, 38, 3, 3) * 1.7f + L.Fbm(x, z, 5, 2, 7) * .10f + L.S(24, 60, z) * 5; h = Mathf.Lerp(0, h, L.S(3.5f, 15, House(x, z))); return Mathf.Lerp(-.16f - .05f * L.S(.5f, .15f, Mathf.Abs(Road(x, z) - .8f)), h, L.S(1.9f, 6, Road(x, z))); }
+        public static void Run()
+        {
+            string n = System.Environment.GetEnvironmentVariable("VS_BUILDING") ?? "cottage_a"; AssetDatabase.Refresh(); WA.Shadows(); WA.Textures(); WA.Materials(); WA.ClearCache(); EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var d = ScriptableObject.CreateInstance<ScatterData>(); d.origin = new Vector2(-Half, -Half); d.worldSize = 128; d.heightRes = N; d.heights = new ushort[N * N]; d.heightMin = -5; d.heightRange = 20; d.roofMax = 14; d.mapRes = M; d.roofRes = 256; d.roofMap = new byte[256 * 256]; d.waterMap = new byte[M * M]; d.waterY = new ushort[M * M]; d.grassMap = new byte[M * M]; d.cellCount = 4; d.cellSize = 32;
+            var hs = new float[N, N]; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { float y = (H(i * .5f - Half, j * .5f - Half) + 5) / 20; hs[j, i] = y; d.heights[j * N + i] = (ushort)(y * 65535); }
+            var td = new TerrainData { heightmapResolution = N, size = new Vector3(128, 20, 128) }; td.SetHeights(0, 0, hs); var tg = Terrain.CreateTerrainGameObject(td); tg.transform.position = new Vector3(-Half, -5, -Half); var gm = new Material(WA.Ground); var ter = tg.GetComponent<Terrain>(); ter.materialTemplate = gm; ter.drawInstanced = true; ter.heightmapPixelError = 3;
+            var a = new Color32[C * C]; var b = new Color32[C * C]; for (int j = 0; j < C; j++) for (int i = 0; i < C; i++)
+            {
+                float x = (i + .5f) / C * 128 - Half, z = (j + .5f) / C * 128 - Half, n1 = L.Fbm(x, z, 6, 3, 300), n2 = L.Fbm(x, z, 1.6f, 2, 310), r = Road(x, z), h = House(x, z); var w = new float[8]; void O(int k, float v) { v = Mathf.Clamp01(v); for (int q = 0; q < 8; q++) w[q] *= 1 - v; w[k] += v; }
+                w[0] = 1; O(6, L.S(-.1f, .5f, n1)); O(1, L.S(19, 27, z + n1 * 5)); O(5, L.S(2.1f, .1f, h + n1 * 1.1f + n2 * .6f) * .75f); O(5, L.S(.85f, .25f, Path(x, z) + n2 * .35f + n1 * .2f) * .9f); O(4, L.S(2.5f, 1.4f, r + n1 * .6f + n2 * .5f)); O(5, L.S(.55f, .15f, Mathf.Abs(r - .8f) + n2 * .12f) * L.S(2.6f, 1.6f, r) * .8f); O(0, L.S(.42f, .08f, r + n2 * .2f) * .75f * L.S(-.35f, .15f, n1)); byte B(int k) => (byte)Mathf.RoundToInt(w[k] * 255); a[j * C + i] = new Color32(B(0), B(1), B(2), B(3)); b[j * C + i] = new Color32(B(4), B(5), B(6), B(7));
+            }
+            Texture2D T(Color32[] c) { var t = new Texture2D(C, C, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Clamp }; t.SetPixels32(c); t.Apply(); return t; } gm.SetTexture("_W0", T(a)); gm.SetTexture("_W1", T(b));
+            for (int j = 0; j < M; j++) for (int i = 0; i < M; i++) { float x = i + .5f - Half, z = j + .5f - Half, n1 = L.Fbm(x, z, 9, 3, 500), v = (.75f + n1) * L.S(1.5f, 3.2f, Road(x, z)) * L.S(.4f, 2.2f, House(x, z)) * L.S(.4f, 1.3f, Path(x, z)); bool wood = z > 23; if (wood) v = .3f + n1 * .5f; d.grassMap[j * M + i] = (byte)((wood ? 1 : 0) << 5 | Mathf.RoundToInt(Mathf.Clamp01(v) * 31)); }
+            var ht = new Texture2D(256, 256, TextureFormat.R16, false, true) { wrapMode = TextureWrapMode.Clamp }; var ha = new ushort[256 * 256]; for (int j = 0; j < 256; j++) for (int i = 0; i < 256; i++) ha[j * 256 + i] = (ushort)((H((i + .5f) / 2 - Half, (j + .5f) / 2 - Half) + 5) / 20 * 65535); ht.SetPixelData(ha, 0); ht.Apply();
+            var bd = WA.Building(n, null, Vector3.zero, 0, "stage", 0); var mt = WA.MetaOf(n); for (int j = 0; j < 256; j++) for (int i = 0; i < 256; i++) { float x = (i + .5f) / 2 - Half, z = (j + .5f) / 2 - Half; if (x > mt.lo[0] && x < mt.hi[0] && Mathf.Abs(z) < 3.55f) d.roofMap[j * 256 + i] = (byte)(2.75f / 14 * 255); } var rt = new Texture2D(256, 256, TextureFormat.R8, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear }; rt.SetPixelData(d.roofMap, 0); rt.Apply(true);
+            // 木・岩・草
+            var rng = new System.Random(3); float R(float p, float q) => p + (float)rng.NextDouble() * (q - p); var K = new Dictionary<string, List<float[]>>(); void Add(string k, float x, float z, float s) { if (!K.TryGetValue(k, out var l)) K[k] = l = new(); l.Add(new[] { x, H(x, z) - .08f * s, z, R(0, 360), s }); }
+            for (int i = 0; i < 420; i++) { float x = R(-60, 60), z = R(-58, 60); if (z < 23 && z > -30 || House(x, z) < 9) continue; if (z < 0 && R(0, 1) < .6f) continue; float q = R(0, 1); Add(q < .42f ? "spruceA" : q < .7f ? "spruceB" : q < .86f ? "pine" : "birch", x, z, R(.7f, 1.15f)); } Add("birch", -8.5f, 5.5f, .9f); Add("birch", 9.5f, 1.5f, .8f); Add("spruceB", 12, 9, .9f); for (int i = 0; i < 26; i++) { float x = R(-30, 30), z = R(-25, 25); if (House(x, z) < 2.5f || Road(x, z) < 2.2f || Path(x, z) < 1.2f) continue; Add("moss" + (1 + i % 6), x, z, R(.14f, .5f)); }
+            ScatterData.Part P(string f, string part, Material m) => new() { mesh = WA.Get(f)[part], mat = m }; var ks = new List<ScatterData.Kind>(); foreach (var kv in K) { var o = kv.Value.OrderBy(Cell).ToList(); int Cell(float[] v) => Mathf.Clamp((int)((v[2] + Half) / 32), 0, 3) * 4 + Mathf.Clamp((int)((v[0] + Half) / 32), 0, 3); var cs = new int[17]; foreach (var v in o) cs[Cell(v) + 1]++; for (int i = 0; i < 16; i++) cs[i + 1] += cs[i]; bool rock = kv.Key.StartsWith("moss"); var lf = kv.Key == "pine" ? WA.PineM : kv.Key == "birch" ? WA.BirchM : WA.Leaf; ks.Add(new ScatterData.Kind { name = kv.Key, near = rock ? new[] { P("p_" + kv.Key + "_LOD0", "prop", WA.Rock) } : new[] { P(kv.Key + "_LOD0", "bark", WA.Bark), P(kv.Key + "_LOD0", "leaf", lf) }, mid = rock ? new[] { P("p_" + kv.Key + "_LOD1", "prop", WA.Rock) } : new[] { P(kv.Key + "_LOD1", "bark", WA.Bark), P(kv.Key + "_LOD1", "leaf", lf) }, nearEnd = 26, midEnd = 150, radius = 3, height = rock ? 1.4f : 16, shadow = true, data = o.SelectMany(v => v).ToArray(), cells = cs }); } d.kinds = ks.ToArray(); ScatterData.Kind G(string f, Material m) => new() { name = f, near = new[] { P(f, "leaf", m) } }; d.grass = new[] { G("grassTall", WA.GrassM), G("grassMid", WA.GrassM), G("grassLow", WA.GrassM), G("fern", WA.FernM), G("shrub", WA.ShrubM), G("reed", WA.GrassM) }; var sc = new GameObject("Scatter").AddComponent<WorldScatter>(); sc.data = d;
+            var env = WorldShots.Env(d, ht, rt); env.rain = WA.RainMesh(env.transform); var c = WorldShots.Cam(); float E(float x, float z) => H(x, z) + 1.65f; Vector3 V(float x, float z) => new(x, E(x, z), z); string p0 = "stage/" + n;
+            void S(string t, Vector3 f, Vector3 to, float fov = 58) => WorldShots.Shoot(c, p0 + t, f, to, fov);
+            env.Snap(11.5f, Weather.Overcast); S("_20m", V(-11, -17), new Vector3(1, 2.2f, 0)); S("_5m", V(-3.4f, -7.8f), new Vector3(.2f, 1.9f, -3)); S("_1m", V(-1.9f, -4.15f), new Vector3(-2.9f, 1.35f, -3)); S("_shade", V(5.2f, 8.5f), new Vector3(0, 1.8f, 2)); S("_door", new Vector3(-.2f, 1.95f, -4.3f), new Vector3(-.75f, 1.45f, -3)); S("_ground", V(-4.5f, -10.5f), new Vector3(1.5f, .1f, -6.5f)); S("_ui", V(8.5f, -15.5f), new Vector3(-1.5f, 1.9f, 0), 52);
+            env.boostOverride = 1.0f; S("_in1", new Vector3(-1.1f, 2, -2.7f), new Vector3(-2.1f, 1.15f, 1.6f), 66); S("_in2", new Vector3(-3.2f, 2, 1.7f), new Vector3(.6f, 1.1f, -1.4f), 66); S("_in3", new Vector3(1.35f, 2, -2.2f), new Vector3(3.1f, 1.1f, 1.6f), 66); env.boostOverride = 0;
+            env.Snap(11.5f, Weather.Rain); S("_rain_5m", V(-3.4f, -7.8f), new Vector3(.2f, 1.9f, -3)); S("_rain_20m", V(-11, -17), new Vector3(1, 2.2f, 0)); env.Snap(23, Weather.Clear); S("_night", V(-7, -10.5f), new Vector3(0, 2, 0)); Debug.Log("[stage] ok");
+        }
+    }
+}
