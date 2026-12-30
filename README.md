@@ -84,15 +84,17 @@ VARGSUND は、寒い海辺の半島を舞台にした、一人プレイのゾ�
 
 自動プレイの仕組みを使い、1フレームずつ描画して撮影しました。音声もゲーム内で再生されたものです。実機でのフレームレートを示すものではありません。
 
+GitHub の画面では動画を再生できないため、リンクを押すとファイルがダウンロードされます。
+
 | 動画 | 内容 | 長さ |
 |---|---|---|
-| [01_walk.mp4](movies/01_walk.mp4) | 漁村での移動 | 17秒 |
-| [02_guns.mp4](movies/02_guns.mp4) | 5丁の銃の射撃とリロード | 38秒 |
-| [03_reload.mp4](movies/03_reload.mp4) | リロードの手元 | 21秒 |
-| [04_infected.mp4](movies/04_infected.mp4) | 感染者との戦闘 | 12秒 |
-| [05_smoke.mp4](movies/05_smoke.mp4) | 煙の上がるイベント | 20秒 |
-| [06_day.mp4](movies/06_day.mp4) | 時刻と天候の変化 | 22秒 |
-| [07_screens.mp4](movies/07_screens.mp4) | UI の操作 | 24秒 |
+| [01_walk.mp4](https://github.com/Tomopu/vargsund/raw/main/movies/01_walk.mp4) | 漁村での移動 | 17秒 |
+| [02_guns.mp4](https://github.com/Tomopu/vargsund/raw/main/movies/02_guns.mp4) | 5丁の銃の射撃とリロード | 38秒 |
+| [03_reload.mp4](https://github.com/Tomopu/vargsund/raw/main/movies/03_reload.mp4) | リロードの手元 | 21秒 |
+| [04_infected.mp4](https://github.com/Tomopu/vargsund/raw/main/movies/04_infected.mp4) | 感染者との戦闘 | 12秒 |
+| [05_smoke.mp4](https://github.com/Tomopu/vargsund/raw/main/movies/05_smoke.mp4) | 煙の上がるイベント | 20秒 |
+| [06_day.mp4](https://github.com/Tomopu/vargsund/raw/main/movies/06_day.mp4) | 時刻と天候の変化 | 22秒 |
+| [07_screens.mp4](https://github.com/Tomopu/vargsund/raw/main/movies/07_screens.mp4) | UI の操作 | 24秒 |
 
 ## ソースコード
 
