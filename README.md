@@ -36,7 +36,7 @@ VARGSUND は、寒い海辺の半島を舞台にした、一人プレイのゾ�
 
 ## 報告書の内容
 
-報告書の一部を紹介します。続きは [VARGSUND 開発完了報告書 第3.0版（PDF、64ページ）](report/VARGSUND_%E9%96%8B%E7%99%BA%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8_%E7%AC%AC3.0%E7%89%88.pdf) をご覧ください。
+報告書の要点を紹介します。詳しくは [VARGSUND 開発完了報告書 第3.0版（PDF、64ページ）](report/VARGSUND_%E9%96%8B%E7%99%BA%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8_%E7%AC%AC3.0%E7%89%88.pdf) をご覧ください。
 
 ### 開発を通して分かったこと
 
@@ -60,7 +60,7 @@ VARGSUND は、寒い海辺の半島を舞台にした、一人プレイのゾ�
 
 モデルは、Claude Code が Python のコードを書いて Blender を動かし、作成しています。3Dソフトを手作業で操作する工程はありません。
 
-### 紙面の一部
+### 報告書の一部
 
 | [![エグゼクティブサマリー](images/page_4.jpg)](report/VARGSUND_%E9%96%8B%E7%99%BA%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8_%E7%AC%AC3.0%E7%89%88.pdf) | [![Codex によるテクスチャの改善](images/page_11.jpg)](report/VARGSUND_%E9%96%8B%E7%99%BA%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8_%E7%AC%AC3.0%E7%89%88.pdf) |
 |:---:|:---:|
